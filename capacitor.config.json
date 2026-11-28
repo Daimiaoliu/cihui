@@ -1,0 +1,13 @@
+{
+  "appId": "com.cijian.dict",
+  "appName": "词间",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": false
+    }
+  }
+}

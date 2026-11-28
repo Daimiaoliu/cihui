@@ -1,0 +1,12 @@
+{
+  "name": "词间 · 中英词典",
+  "short_name": "词间",
+  "description": "中英互查，词典底子 + AI 精讲",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBFAF7",
+  "theme_color": "#FBFAF7",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

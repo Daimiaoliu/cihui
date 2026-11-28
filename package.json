@@ -1,0 +1,18 @@
+{
+  "name": "cijian-dict",
+  "version": "1.0.0",
+  "private": true,
+  "description": "词间 · 中英词典（网页版 + 安卓壳）",
+  "scripts": {
+    "start": "node server.js",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

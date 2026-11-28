@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBFAF7">
+<title>词间 · 中英词典</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="barrow">
+      <button class="iconbtn" id="btnBack" hidden aria-label="返回">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="searchbox" id="searchbox">
+        <svg class="mag" viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="查英语或中文" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <button class="clearbtn" id="btnClear" hidden aria-label="清空">
+          <svg viewBox="0 0 24 24" width="15" height="15"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="suggest" class="suggest" hidden></div>
+  </header>
+
+  <main id="main">
+
+    <section id="view-home" class="view">
+      <div class="cloud-card">
+        <div class="cloud-head">
+          <span class="cloud-title">你的词云</span>
+          <button class="linkbtn" id="rollCloud">换一张</button>
+        </div>
+        <div id="cloud" class="cloud"></div>
+        <div class="stats" id="cloudStats"></div>
+        <p class="cloud-note" id="cloudNote"></p>
+      </div>
+
+      <div class="block" id="bookSnippetWrap" hidden>
+        <div class="block-head"><span>生词本</span><button class="linkbtn" id="goBook">全部</button></div>
+        <div id="bookSnippet" class="mini-list"></div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><span>随便看看</span><button class="linkbtn" id="rollWords">换一批</button></div>
+        <div class="chips" id="randomWords"></div>
+      </div>
+    </section>
+
+    <section id="view-entry" class="view" hidden></section>
+
+    <section id="view-book" class="view" hidden>
+      <div class="page-head"><h2>生词本</h2><span id="bookCount" class="muted"></span><button class="linkbtn" id="exportBook" style="margin-left:auto">导出</button></div>
+      <div id="bookList" class="mini-list"></div>
+      <div id="bookEmpty" class="empty" hidden>还没有收藏的词。查词时点右上角的书签。</div>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <div class="page-head"><h2>设置</h2></div>
+
+      <div class="card">
+        <div class="field">
+          <label for="cfgBase">接口地址</label>
+          <input id="cfgBase" type="url" inputmode="url" placeholder="https://api.deepseek.com/v1" spellcheck="false">
+          <p class="hint">OpenAI 兼容地址，填到 /v1 为止。</p>
+        </div>
+        <div class="field">
+          <label for="cfgKey">API Key</label>
+          <div class="keyrow">
+            <input id="cfgKey" type="password" placeholder="sk-..." spellcheck="false" autocomplete="off">
+            <button class="ghostbtn" id="toggleKey">显示</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cfgModel">模型</label>
+          <input id="cfgModel" type="text" placeholder="deepseek-chat" spellcheck="false">
+        </div>
+        <button class="primary" id="saveCfg">保存</button>
+        <p class="hint" id="cfgStatus"></p>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label>默认口音</label>
+          <div class="seg" id="segAccent">
+            <button data-v="2" class="on">美音</button>
+            <button data-v="1">英音</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>字号</label>
+          <div class="seg" id="segSize">
+            <button data-v="s">小</button>
+            <button data-v="m" class="on">标准</button>
+            <button data-v="l">大</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>外观</label>
+          <div class="seg" id="segTheme">
+            <button data-v="auto" class="on">跟随系统</button>
+            <button data-v="light">浅色</button>
+            <button data-v="dark">深色</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="ghostbtn wide" id="clearCache">清空本地缓存</button>
+        <p class="hint">音标、例句和 AI 精讲的本地副本。清掉不会删生词本。</p>
+      </div>
+
+      <p class="footnote">词条数据来自公开词典接口，仅作个人学习使用。<br>AI 生成内容可能有误，请以可靠辞书为准。</p>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="home" class="on">
+      <svg viewBox="0 0 24 24" width="21" height="21"><path d="M11 4a7 7 0 105.2 11.7L21 20.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>查词</span>
+    </button>
+    <button data-tab="book">
+      <svg viewBox="0 0 24 24" width="21" height="21"><path d="M6 4h11a1 1 0 011 1v15l-6.5-4L5 20V5a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+      <span>生词本</span>
+    </button>
+    <button data-tab="settings">
+      <svg viewBox="0 0 24 24" width="21" height="21"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 3v2.2M12 18.8V21M21 12h-2.2M5.2 12H3M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6M18.4 18.4l-1.6-1.6M7.2 7.2L5.6 5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>设置</span>
+    </button>
+  </nav>
+
+</div>
+<script src="/normalize.js"></script>
+<script src="/prompts.js"></script>
+<script src="/data.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
