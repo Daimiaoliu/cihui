@@ -759,7 +759,7 @@ function renderCloud() {
   const el = $('#cloud');
   if (!el) return;
   const W = el.clientWidth || 320;
-  const H = 296;
+  const H = window.innerWidth >= 840 ? 440 : 296;
   el.style.height = H + 'px';
   const list = cloudData();
   if (!list.length) { el.innerHTML = ''; return; }
@@ -862,7 +862,8 @@ function renderHome() {
   const bs = $('#bookSnippetWrap');
   if (books.length) {
     bs.hidden = false;
-    $('#bookSnippet').innerHTML = books.slice(0, 3).map(miniHTML).join('');
+    const limit = window.innerWidth >= 840 ? 8 : 3;
+    $('#bookSnippet').innerHTML = books.slice(0, limit).map(miniHTML).join('');
     $$('.mini', $('#bookSnippet')).forEach(bindMini);
   } else bs.hidden = true;
 }
