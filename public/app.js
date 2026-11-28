@@ -16,6 +16,7 @@ function applyLook() {
   const dark = cfg.theme === 'dark' || (cfg.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.dataset.size = cfg.size;
+  if (window.DictNative) DictNative.syncChrome(dark);
   const m = document.querySelector('meta[name=theme-color]');
   if (m) m.content = dark ? '#0F1114' : '#FBFAF7';
 }
@@ -947,12 +948,21 @@ document.addEventListener('click', (e) => {
   if (peek && !e.target.closest('.peek')) closePeek();
 });
 
+/* ---------------- 安卓返回键 ---------------- */
+function handleHardwareBack() {
+  if (peek) return closePeek(true);        // 先收小卡
+  if (curView !== 'home') return goTab('home'); // 再退一层界面
+  DictNative.exitApp();                    // 已经在首页才退出
+}
+
 /* ---------------- 启动 ---------------- */
 let resizeT = null;
 window.addEventListener('resize', () => {
   clearTimeout(resizeT);
   resizeT = setTimeout(() => { if (curView === 'home') renderCloud(); }, 180);
 });
+
+if (window.DictNative) DictNative.onBack(handleHardwareBack);
 
 applyLook();
 renderHome();

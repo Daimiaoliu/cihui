@@ -6,13 +6,17 @@
   "scripts": {
     "start": "node server.js",
     "android:add": "cap add android",
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "assets:android": "capacitor-assets generate --android --iconBackgroundColor '#2C6E63' --iconBackgroundColorDark '#1E5750' --splashBackgroundColor '#FBFAF7' --splashBackgroundColorDark '#0F1114'"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",
-    "@capacitor/core": "7.6.11"
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/status-bar": "^7.0.6"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "7.6.11"
   }
 }

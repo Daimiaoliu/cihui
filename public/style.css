@@ -25,6 +25,7 @@ html[data-size="l"]{ --fs:17.5px; }
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body{ margin:0; padding:0; }
 body{
+  overflow-x:hidden;
   background:var(--bg); color:var(--ink);
   font-family:var(--font); font-size:var(--fs); line-height:1.55;
   -webkit-font-smoothing:antialiased;
@@ -449,7 +450,7 @@ main{
 }
 #view-home{ padding-top:8px; }
 .cloud-card{
-  position:relative; margin-top:2px; padding:14px 8px 2px;
+  position:relative; margin-top:2px; margin-bottom:24px; padding:14px 8px 8px;
   border-radius:24px; overflow:hidden;
   background:
     radial-gradient(120% 78% at 18% -10%, color-mix(in srgb, var(--accent) 13%, transparent) 0%, transparent 58%),
@@ -474,7 +475,7 @@ main{
 .cloud-node.r2{ color:var(--ink2); }
 .cloud-node.rec{ opacity:.55; }
 .cloud-node:active{ background:var(--accent-soft); }
-.cloud-note{ margin:0 10px 11px; text-align:center; font-size:11px; color:var(--ink3); letter-spacing:.2px; }
+.cloud-note{ margin:2px 12px 6px; text-align:center; font-size:11px; color:var(--ink3); letter-spacing:.2px; }
 
 /* ---------- 查词历史下拉 ---------- */
 .sug-head{
@@ -535,7 +536,7 @@ main{
 .ask-send:active{ transform:scale(.94); opacity:.9; }
 
 /* 词云底部统计 */
-.stats{ display:flex; align-items:center; justify-content:center; gap:26px; padding:6px 0 2px; }
+.stats{ display:flex; align-items:center; justify-content:center; gap:26px; padding:10px 0 4px; }
 .stat{ display:flex; align-items:baseline; gap:5px; }
 .stat b{ font-family:var(--serif); font-size:17px; font-weight:600; color:var(--ink); letter-spacing:-.3px; }
 .stat span{ font-size:11px; color:var(--ink3); letter-spacing:.3px; }

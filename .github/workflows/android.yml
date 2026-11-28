@@ -35,6 +35,14 @@ jobs:
       - name: 生成安卓工程
         run: npx cap add android
 
+      - name: 生成应用图标与启动图
+        run: |
+          npx capacitor-assets generate --android \
+            --iconBackgroundColor '#2C6E63' \
+            --iconBackgroundColorDark '#1E5750' \
+            --splashBackgroundColor '#FBFAF7' \
+            --splashBackgroundColorDark '#0F1114'
+
       - name: 同步网页资源
         run: npx cap sync android
 
