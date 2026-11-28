@@ -8,16 +8,19 @@
 
   const PAGE_LIGHT = '#FBFAF7';
   const PAGE_DARK = '#0F1114';
+  const HERO_LIGHT = '#1E5750';
+  const HERO_DARK = '#14332E';
 
-  /* 状态栏跟着 App 主题走：浅色底配深色图标，深色底配浅色图标 */
-  async function syncChrome(dark) {
+  /* 状态栏配色：压在深色渐变上时用浅色图标，其余情况浅底配深色图标 */
+  async function syncChrome(dark, overHero) {
     if (!isNative) return;
     const sb = plugin('StatusBar');
     if (!sb) return;
+    const lightIcons = !!overHero || !!dark;
     try {
       if (sb.setOverlaysWebView) await sb.setOverlaysWebView({ overlay: true });
-      if (sb.setBackgroundColor) await sb.setBackgroundColor({ color: dark ? PAGE_DARK : PAGE_LIGHT });
-      if (sb.setStyle) await sb.setStyle({ style: dark ? 'LIGHT' : 'DARK' });
+      if (sb.setBackgroundColor) await sb.setBackgroundColor({ color: overHero ? (dark ? HERO_DARK : HERO_LIGHT) : (dark ? PAGE_DARK : PAGE_LIGHT) });
+      if (sb.setStyle) await sb.setStyle({ style: lightIcons ? 'LIGHT' : 'DARK' });
     } catch (e) {
       /* 插件版本差异，失败了也不该影响主流程 */
     }

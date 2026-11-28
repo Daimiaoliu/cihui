@@ -12,11 +12,21 @@ let cfg = { ...DEF };
 try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem('dict.cfg') || '{}') }; } catch {}
 const saveCfg = () => localStorage.setItem('dict.cfg', JSON.stringify(cfg));
 
+function isHeroTop() {
+  const app = document.getElementById('app');
+  const bar = document.querySelector('.topbar');
+  return !!app && app.classList.contains('at-home') && !!bar && !bar.classList.contains('scrolled');
+}
+function syncChromeNow() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  if (window.DictNative) DictNative.syncChrome(dark, isHeroTop());
+}
+
 function applyLook() {
   const dark = cfg.theme === 'dark' || (cfg.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.dataset.size = cfg.size;
-  if (window.DictNative) DictNative.syncChrome(dark);
+  syncChromeNow();
   const m = document.querySelector('meta[name=theme-color]');
   if (m) m.content = dark ? '#0F1114' : '#FBFAF7';
 }
@@ -52,6 +62,7 @@ const RANDOM = [
 /* ---------------- 视图 ---------------- */
 let curView = 'home';
 let state = { q: '', data: null, aiAbort: null, exStart: 0 };
+let navDepth = 0;       // 词条层级：0 表示在首页
 let peek = null;        // 当前小卡 { word }
 let suppressPop = false; // 主动回退历史时吞掉一次 popstate
 
@@ -65,10 +76,12 @@ function setView(v) {
   const app = document.getElementById('app');
   if (app) app.classList.toggle('at-home', v === 'home');
   if (v === 'home') requestAnimationFrame(renderCloud);
+  requestAnimationFrame(syncChromeNow);
   window.scrollTo(0, 0);
 }
 function goTab(t) {
   if (curView === 'entry') history.replaceState(null, '', location.pathname);
+  navDepth = 0;
   setView(t);
   if (t === 'book') renderBook();
   if (t === 'settings') fillSettings();
@@ -144,7 +157,17 @@ $('#q').addEventListener('focus', () => {
 $('#q').addEventListener('blur', () => setTimeout(hideSug, 160));
 $('#btnClear').addEventListener('click', () => { $('#q').value = ''; $('#btnClear').hidden = true; $('#q').focus(); hideSug(); });
 $('#btnBack').addEventListener('click', () => history.back());
-window.addEventListener('scroll', () => { $('#searchbox').closest('.topbar').classList.toggle('scrolled', scrollY > 6); }, { passive: true });
+let chromeTimer = null;
+window.addEventListener('scroll', () => {
+  const bar = $('#searchbox').closest('.topbar');
+  const was = bar.classList.contains('scrolled');
+  const now = scrollY > 6;
+  bar.classList.toggle('scrolled', now);
+  if (was !== now) {
+    clearTimeout(chromeTimer);
+    chromeTimer = setTimeout(syncChromeNow, 120);
+  }
+}, { passive: true });
 
 /* ---------------- 发音 ---------------- */
 const audioEl = new Audio();
@@ -166,7 +189,10 @@ async function lookup(q, opts = {}) {
   hideSug();
   $('#q').blur();
   if (opts.replace) history.replaceState({ q }, '', '#w=' + encodeURIComponent(q));
-  else if (!opts.noPush) history.pushState({ q }, '', '#w=' + encodeURIComponent(q));
+  else if (!opts.noPush) {
+    history.pushState({ q }, '', '#w=' + encodeURIComponent(q));
+    navDepth += 1;
+  }
 
   if (state.aiAbort) { state.aiAbort.abort(); state.aiAbort = null; }
   if (state.chatAbort) { state.chatAbort.abort(); state.chatAbort = null; }
@@ -174,11 +200,14 @@ async function lookup(q, opts = {}) {
   setView('entry');
   renderSkeleton(q);
 
-  recent = [q, ...recent.filter((x) => x !== q)].slice(0, 12);
-  saveRecent();
-  hits[q] = (hits[q] || 0) + 1;
-  saveHits();
-  bumpToday();
+  // 从历史回退回来时不再重复计数
+  if (!opts.fromHistory) {
+    recent = [q, ...recent.filter((x) => x !== q)].slice(0, 12);
+    saveRecent();
+    hits[q] = (hits[q] || 0) + 1;
+    saveHits();
+    bumpToday();
+  }
 
   const dir = isZh(q) ? 'zh2en' : 'en2zh';
   let data = null;
@@ -937,8 +966,13 @@ window.addEventListener('popstate', (e) => {
   if (suppressPop) { suppressPop = false; return; }
   if (peek) { closePeek(true); return; }
   const st = e.state;
-  if (st && st.q) lookup(st.q, { noPush: true });
-  else { setView(curView === 'entry' ? 'home' : curView); }
+  if (st && st.q) {
+    navDepth = Math.max(0, navDepth - 1);
+    lookup(st.q, { noPush: true, fromHistory: true });
+    return;
+  }
+  navDepth = 0;
+  setView('home');
 });
 
 document.addEventListener('click', (e) => {
@@ -950,9 +984,10 @@ document.addEventListener('click', (e) => {
 
 /* ---------------- 安卓返回键 ---------------- */
 function handleHardwareBack() {
-  if (peek) return closePeek(true);        // 先收小卡
-  if (curView !== 'home') return goTab('home'); // 再退一层界面
-  DictNative.exitApp();                    // 已经在首页才退出
+  if (peek) return closePeek(true);            // 先收小卡
+  if (navDepth > 0) { history.back(); return; } // 再一级一级退回上一个词
+  if (curView !== 'home') return goTab('home'); // 生词本 / 设置退回首页
+  DictNative.exitApp();                        // 已经在首页才退出
 }
 
 /* ---------------- 启动 ---------------- */

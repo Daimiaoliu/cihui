@@ -4,6 +4,7 @@
   --ink:#15181C; --ink2:#4E5561; --ink3:#6B727E;
   --line:#E7E3DA; --line2:#EFECE5;
   --accent:#2C6E63; --accent2:#3D8C7E; --accent-soft:#E7F0EE; --accent-ink:#1E5750;
+  --hero-top:#1E5750; --hero-mid:rgba(44,110,99,.40); --hero-glow:rgba(255,255,255,.10);
   --warm:#A35A33; --warm-soft:#FBEDE5;
   --r:14px; --r-lg:20px;
   --sh:0 1px 2px rgba(21,24,28,.045), 0 10px 26px -16px rgba(21,24,28,.18);
@@ -16,6 +17,7 @@
   --ink:#EDEAE4; --ink2:#A3AAB5; --ink3:#7E8695;
   --line:#282E37; --line2:#20252D;
   --accent:#7FD1BE; --accent2:#5FBFA9; --accent-soft:#15302C; --accent-ink:#A6E3D3;
+  --hero-top:#14332E; --hero-mid:rgba(20,51,46,.55); --hero-glow:rgba(255,255,255,.03);
   --warm:#D08A63; --warm-soft:#2E211A;
   --sh:0 1px 2px rgba(0,0,0,.28), 0 14px 30px -18px rgba(0,0,0,.75);
 }
@@ -438,8 +440,10 @@ main{
 /* ---------- 词云 ---------- */
 /* 首页：顶部一整片渐变，搜索框和词云卡共享同一块底，不在中间断开 */
 #app.at-home{
+  /* 顶部整条压深：状态栏那一带是均匀的深色，白图标才看得清 */
   background:
-    radial-gradient(115% 460px at 50% -40px, color-mix(in srgb, var(--accent) 13%, transparent) 0%, transparent 74%),
+    radial-gradient(140% 240px at 24% -40%, var(--hero-glow) 0%, transparent 64%),
+    linear-gradient(180deg, var(--hero-top) 0px, var(--hero-top) 72px, transparent 182px),
     var(--bg);
   background-repeat:no-repeat;
 }
@@ -540,3 +544,52 @@ main{
 .stat{ display:flex; align-items:baseline; gap:5px; }
 .stat b{ font-family:var(--serif); font-size:17px; font-weight:600; color:var(--ink); letter-spacing:-.3px; }
 .stat span{ font-size:11px; color:var(--ink3); letter-spacing:.3px; }
+
+/* ---------- 平板 / 大屏 ---------- */
+@media (min-width: 840px){
+  body{ background:var(--surface2); }
+
+  #app{
+    max-width:1080px;
+    border-left:1px solid var(--line);
+    border-right:1px solid var(--line);
+  }
+
+  .topbar{ padding-left:28px; padding-right:28px; }
+  .suggest{ left:28px; right:28px; }
+  .view{ padding-left:28px; padding-right:28px; padding-bottom:40px; }
+
+  /* 首页：左边看词云，右边放生词本和推荐词 */
+  #view-home{
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    column-gap:32px;
+    align-items:start;
+  }
+  #view-home .cloud-card{ margin-bottom:0; }
+  .home-side{ display:flex; flex-direction:column; gap:26px; padding-top:6px; }
+  .home-side .block{ margin-bottom:0; }
+
+  /* 词条页：正文别拉太宽，保持好读的行长 */
+  #view-entry{ max-width:760px; margin:0 auto; width:100%; }
+
+  #view-book, #view-settings{ max-width:760px; margin:0 auto; width:100%; }
+
+  /* 词云卡在大屏上高一点，别显得空 */
+  .cloud-card{ padding-top:18px; padding-bottom:12px; }
+  .cloud{ max-width:560px; margin:0 auto; }
+
+  .tabbar{ max-width:1080px; justify-content:center; }
+  .tabbar button{ max-width:240px; }
+
+  .peek{ max-width:560px; }
+}
+
+/* 横屏手机 / 小平板：只放宽，不做两栏 */
+@media (min-width: 720px) and (max-width: 839px){
+  #app{ max-width:800px; }
+  .topbar, .view{ padding-left:22px; padding-right:22px; }
+  .suggest{ left:22px; right:22px; }
+  .cloud{ max-width:560px; margin:0 auto; }
+  .cloud-card{ max-width:640px; margin-left:auto; margin-right:auto; }
+}
