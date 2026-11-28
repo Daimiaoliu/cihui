@@ -859,6 +859,16 @@ function renderCloud() {
 function renderHome() {
   renderCloud();
 
+  const rb = $('#recentBlock');
+  if (rb) {
+    rb.hidden = !recent.length;
+    if (recent.length) {
+      const rc = $('#recentChips');
+      rc.innerHTML = recent.slice(0, 10).map((q) => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+      $$('.chip', rc).forEach((b) => b.addEventListener('click', () => lookup(b.dataset.q)));
+    }
+  }
+
   const bs = $('#bookSnippetWrap');
   if (books.length) {
     bs.hidden = false;
@@ -950,6 +960,11 @@ $('#clearCache').addEventListener('click', async () => {
 /* ---------------- 事件绑定 ---------------- */
 $$('#tabbar button').forEach((b) => b.addEventListener('click', () => goTab(b.dataset.tab)));
 $('#rollCloud').addEventListener('click', () => { recOffset += 3; renderCloud(); });
+$('#clearRecent').addEventListener('click', () => {
+  recent = [];
+  saveRecent();
+  renderHome();
+});
 $('#rollWords').addEventListener('click', rollRandom);
 $('#goBook').addEventListener('click', () => goTab('book'));
 $('#exportBook').addEventListener('click', () => {

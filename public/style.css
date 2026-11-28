@@ -604,3 +604,9 @@ main{
   .cloud{ max-width:560px; margin:0 auto; }
   .cloud-card{ max-width:640px; margin-left:auto; margin-right:auto; }
 }
+
+/* 大屏才显示的「最近查过」 */
+.only-wide{ display:none; }
+@media (min-width:840px){
+  .only-wide{ display:block; grid-column:1 / -1; margin-top:4px; margin-bottom:0; }
+}
